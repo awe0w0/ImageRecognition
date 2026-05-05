@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ADB Logo Recognizer</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script src="./renderer.js" defer></script>
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">ADB 截图与 Logo 识别</div>
+          <h1>识别控制台</h1>
+        </div>
+        <div class="status-strip">
+          <span class="status-pill idle" id="adbStatus">ADB 未检测</span>
+          <span class="status-pill idle" id="apiStatus">接口未启动</span>
+          <span class="status-pill idle" id="captureStatus">截图已停止</span>
+          <span class="status-pill idle" id="recognitionStatus">识别已停止</span>
+        </div>
+      </header>
+
+      <section class="workspace-grid">
+        <aside class="settings-pane">
+          <div class="pane-title">
+            <h2>配置</h2>
+            <div class="inline-actions">
+              <button class="btn subtle" id="btnLoadConfig">读取</button>
+              <button class="btn primary" id="btnSaveConfig">写入</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>HTTP IP</span>
+            <input id="apiHost" spellcheck="false" />
+          </label>
+          <label class="field">
+            <span>HTTP 端口</span>
+            <input id="apiPort" type="number" min="1" max="65535" />
+          </label>
+          <label class="field">
+            <span>截图频率 ms</span>
+            <input id="screenshotFrequencyMs" type="number" min="500" step="100" />
+          </label>
+          <label class="field">
+            <span>识别频率 ms</span>
+            <input id="recognitionFrequencyMs" type="number" min="500" step="100" />
+          </label>
+          <label class="field">
+            <span>匹配阈值</span>
+            <input id="matchThreshold" type="number" min="0.1" max="0.99" step="0.01" />
+          </label>
+
+          <label class="field">
+            <span>ADB 路径</span>
+            <div class="path-picker">
+              <input id="adbPath" spellcheck="false" />
+              <button class="icon-btn" id="btnPickAdb" title="选择 adb.exe">...</button>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>手机截图路径</span>
+            <input id="remoteScreenshotPath" spellcheck="false" />
+          </label>
+
+          <label class="field">
+            <span>本地截图目录</span>
+            <div class="path-picker">
+              <input id="localScreenshotDir" spellcheck="false" />
+              <button class="icon-btn" id="btnPickScreenshotDir" title="选择本地截图目录">...</button>
+            </div>
+          </label>
+
+          <label class="field">
+            <span>待识别图片</span>
+            <textarea id="targetImages" rows="4" spellcheck="false"></textarea>
+          </label>
+          <div class="target-list" id="targetList"></div>
+          <button class="btn subtle full" id="btnAddTarget">添加识别图片</button>
+
+          <p class="config-path" id="configPath"></p>
+        </aside>
+
+        <section class="main-pane">
+          <section class="control-band">
+            <div class="control-copy">
+              <h2>运行控制</h2>
+              <p>截图、识别和接口状态会同步更新，接口默认返回最近一次识别结果。</p>
+            </div>
+            <div class="control-actions">
+              <button class="btn primary" id="btnStartCapture">开始截图</button>
+              <button class="btn subtle" id="btnStopCapture">停止截图</button>
+              <button class="btn accent" id="btnStartRecognition">开始识别</button>
+              <button class="btn subtle" id="btnStopRecognition">停止识别</button>
+            </div>
+          </section>
+
+          <section class="tool-grid">
+            <div class="tool-panel">
+              <div class="pane-title">
+                <h2>ADB 工具</h2>
+                <button class="btn subtle" id="btnCheckAdb">检测连接</button>
+              </div>
+              <div class="device-box" id="deviceBox">尚未检测设备</div>
+              <div class="inline-actions">
+                <button class="btn primary" id="btnCaptureTest">截图测试</button>
+                <span class="hint" id="lastScreenshot">未生成截图</span>
+              </div>
+            </div>
+
+            <div class="tool-panel">
+              <div class="pane-title">
+                <h2>图片识别测试</h2>
+                <button class="btn accent" id="btnRecognitionTest">测试识别</button>
+              </div>
+              <label class="field compact">
+                <span>测试图片</span>
+                <select id="sourceTestImage"></select>
+              </label>
+              <div class="result-meter">
+                <div>
+                  <strong id="recognitionText">等待测试</strong>
+                  <span id="recognitionDetail">score 0.0000</span>
+                </div>
+                <div class="score-track">
+                  <div class="score-fill" id="scoreFill"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="preview-grid">
+            <div class="preview-panel">
+              <div class="pane-title">
+                <h2>识别目标</h2>
+                <span class="hint" id="targetHint">0 个目标</span>
+              </div>
+              <div class="image-stage target-stage">
+                <div class="target-preview-list" id="targetPreviewList"></div>
+              </div>
+            </div>
+
+            <div class="preview-panel">
+              <div class="pane-title">
+                <h2>截图 / 测试图</h2>
+                <span class="hint" id="sourceHint">res/图片2.png</span>
+              </div>
+              <div class="image-stage source-stage">
+                <img id="sourcePreview" alt="截图或测试图预览" />
+              </div>
+            </div>
+          </section>
+
+          <section class="output-grid">
+            <div class="output-panel">
+              <div class="pane-title">
+                <h2>接口返回</h2>
+                <span class="hint" id="apiUrl">/result</span>
+              </div>
+              <pre id="apiOutput">{ "message": "no_result" }</pre>
+            </div>
+            <div class="output-panel">
+              <div class="pane-title">
+                <h2>日志</h2>
+                <button class="btn subtle" id="btnClearLog">清空</button>
+              </div>
+              <div class="log-list" id="logList"></div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+  </body>
+</html>

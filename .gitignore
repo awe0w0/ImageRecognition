@@ -1,0 +1,11 @@
+node_modules/
+dist/
+platform-tools/
+platform-tools-latest-windows.zip
+可设置识别频率 识别到此logo 后返回一个接口数据.docx
+screenshots/
+runtime.log
+config.ini
+*.log
+Thumbs.db
+.DS_Store

@@ -1,0 +1,71 @@
+{
+  "name": "adb-logo-recognizer",
+  "version": "1.0.0",
+  "description": "ADB screenshot and logo recognition desktop tool",
+  "main": "main.js",
+  "author": "Codex",
+  "license": "MIT",
+  "scripts": {
+    "prepare:platform-tools": "powershell -ExecutionPolicy Bypass -File scripts/prepare-platform-tools.ps1",
+    "start": "electron .",
+    "test:recognition": "node scripts/test-recognition.js",
+    "dist": "npm run prepare:platform-tools && electron-builder --win portable",
+    "dist:dir": "npm run prepare:platform-tools && electron-builder --win dir",
+    "dist:portable": "npm run prepare:platform-tools && electron-builder --win portable"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "electron": "^41.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "local.adb.logo.recognizer",
+    "productName": "ADB Logo Recognizer",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "renderer.js",
+      "index.html",
+      "styles.css",
+      "lib/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "platform-tools/platform-tools",
+        "to": "platform-tools",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "res",
+        "to": "res",
+        "filter": [
+          "**/*"
+        ]
+      },
+      {
+        "from": "config.example.ini",
+        "to": "config.ini"
+      }
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "artifactName": "${productName}-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}.${ext}"
+    },
+    "asar": true
+  }
+}
